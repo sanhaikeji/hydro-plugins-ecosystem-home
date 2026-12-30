@@ -1,0 +1,7 @@
+{
+  "name": "ecosystem-home",
+  "version": "1.0.0",
+  "description": "HydroOJ 生态共建首页与勋章（题解/题库/插件三类共建勋章）",
+  "main": "index.ts",
+  "license": "AGPL-3.0"
+}
