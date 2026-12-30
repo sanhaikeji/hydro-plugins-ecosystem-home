@@ -1,5 +1,12 @@
 {% extends "layout/basic.html" %}
 {% block content %}
+<style>
+  /* Hydro .main 默认 padding 会在全屏生态页上下挤出空白；站点 footer 同理 */
+  html[data-page^="ecosystem_"] .main { padding: 0; max-width: none; }
+  html[data-page^="ecosystem_"] .footer { display: none; }
+  html.lgui-on .eco-shell,
+  html.lgui-on .eco-stage { min-height: calc(100vh - var(--lgui-tb-h, 56px)); }
+</style>
 <div class="eco-shell" id="ecosystem-home" data-page="ecosystem_home">
   <canvas class="eco-canvas" id="eco-canvas" aria-hidden="true"></canvas>
   <div class="eco-grain" aria-hidden="true"></div>

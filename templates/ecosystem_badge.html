@@ -1,6 +1,10 @@
 {% extends "layout/basic.html" %}
 {% block content %}
 <style>
+html[data-page^="ecosystem_"] .main { padding: 0; max-width: none; }
+html[data-page^="ecosystem_"] .footer { display: none; }
+html.lgui-on .eb-page { min-height: calc(100vh - var(--lgui-tb-h, 56px)); }
+
 :root {
   --eb-ink: #16211c;
   --eb-muted: #6f7c74;

@@ -1,3 +1,18 @@
+/* 与模板内联样式一致：去掉 .main 上下留白，lgui 下按顶栏高度铺满视口 */
+html[data-page^="ecosystem_"] .main {
+  padding: 0;
+  max-width: none;
+}
+
+html[data-page^="ecosystem_"] .footer {
+  display: none;
+}
+
+html.lgui-on .eco-shell,
+html.lgui-on .eco-stage {
+  min-height: calc(100vh - var(--lgui-tb-h, 56px));
+}
+
 :root {
   --eco-paper: #f2eee5;
   --eco-ink: #20211f;
