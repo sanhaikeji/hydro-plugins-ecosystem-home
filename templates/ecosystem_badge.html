@@ -1,0 +1,389 @@
+{% extends "layout/basic.html" %}
+{% block content %}
+<style>
+:root {
+  --eb-ink: #16211c;
+  --eb-muted: #6f7c74;
+  --eb-faint: #9aa69e;
+  --eb-line: #dfe5e0;
+  --eb-line-soft: #edf1ed;
+  --eb-paper: #f8faf8;
+  --eb-card: #ffffff;
+  --eb-accent: #4f6a56;
+  --eb-accent-soft: #eaf0eb;
+}
+
+.eb-page {
+  background: var(--eb-paper);
+  color: var(--eb-ink);
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "Noto Sans SC", sans-serif;
+  min-height: calc(100vh - 72px);
+  padding: 40px 32px 64px;
+  -webkit-font-smoothing: antialiased;
+}
+
+.eb-wrap { max-width: 1080px; margin: 0 auto; }
+
+/* ---------- 页头 ---------- */
+.eb-head { display: flex; align-items: flex-end; justify-content: space-between; gap: 24px; flex-wrap: wrap; margin-bottom: 28px; }
+.eb-head__main { min-width: 0; }
+.eb-crumb { font-size: 11px; letter-spacing: .1em; text-transform: uppercase; color: var(--eb-faint); margin-bottom: 10px; }
+.eb-crumb a { color: var(--eb-faint); text-decoration: none; transition: color .15s; }
+.eb-crumb a:hover { color: var(--eb-accent); }
+.eb-title { font-size: 24px; font-weight: 650; letter-spacing: -.015em; margin: 0; }
+.eb-head__side { display: flex; align-items: center; gap: 8px; font-size: 12px; color: var(--eb-muted); }
+.eb-head__side b { color: var(--eb-ink); font-weight: 600; font-variant-numeric: tabular-nums; }
+
+/* ---------- 双栏 ---------- */
+.eb-body { display: grid; grid-template-columns: 268px minmax(0, 1fr); gap: 20px; align-items: start; }
+@media (max-width: 860px) { .eb-body { grid-template-columns: 1fr; } .eb-page { padding: 28px 16px 48px; } }
+
+/* ---------- 左：分组列表 ---------- */
+.eb-nav { background: var(--eb-card); border: 1px solid var(--eb-line); border-radius: 12px; padding: 6px; position: sticky; top: 16px; }
+@media (max-width: 860px) { .eb-nav { position: static; } }
+
+.eb-group { padding: 10px 6px 6px; }
+.eb-group + .eb-group { border-top: 1px solid var(--eb-line-soft); margin-top: 4px; }
+.eb-group__label {
+  font-size: 10px; letter-spacing: .14em; text-transform: uppercase;
+  color: var(--eb-faint); padding: 0 8px 8px; font-weight: 600;
+}
+
+.eb-item {
+  display: flex; align-items: center; gap: 10px;
+  padding: 7px 8px; border-radius: 8px;
+  text-decoration: none; color: inherit;
+  transition: background .14s ease;
+  position: relative;
+}
+.eb-item:hover { background: #f2f6f3; }
+.eb-item.is-active { background: var(--eb-accent-soft); }
+.eb-item.is-active::before {
+  content: ""; position: absolute; left: 0; top: 50%; transform: translateY(-50%);
+  width: 2px; height: 18px; border-radius: 2px; background: var(--eb-accent);
+}
+.eb-item__emblem { width: 26px; height: 26px; flex: 0 0 auto; opacity: .55; }
+.eb-item.is-active .eb-item__emblem { opacity: .85; }
+.eb-item.is-owned .eb-item__emblem { opacity: 1; }
+.eb-item__text { min-width: 0; flex: 1; }
+.eb-item__name { font-size: 13px; font-weight: 550; letter-spacing: -.005em; line-height: 1.35; }
+.eb-item__name .eb-item__tier { color: var(--eb-faint); font-weight: 400; font-size: 11px; margin-left: 5px; }
+.eb-item__dot { width: 5px; height: 5px; border-radius: 50%; background: var(--eb-accent); flex: 0 0 auto; opacity: .9; }
+
+/* ---------- 右：详情 ---------- */
+.eb-detail { background: var(--eb-card); border: 1px solid var(--eb-line); border-radius: 12px; overflow: hidden; }
+.eb-detail__top {
+  padding: 34px 36px 30px;
+  display: grid; grid-template-columns: 116px minmax(0, 1fr); gap: 30px; align-items: center;
+  border-bottom: 1px solid var(--eb-line-soft);
+}
+@media (max-width: 560px) { .eb-detail__top { grid-template-columns: 1fr; gap: 20px; padding: 24px; } }
+
+.eb-emblem-box {
+  width: 116px; height: 116px; border-radius: 50%;
+  display: grid; place-items: center;
+  background: radial-gradient(circle at 50% 42%, #fff 0%, #f3f7f3 62%, #e9efea 100%);
+  box-shadow: inset 0 0 0 1px var(--eb-line-soft);
+}
+.eb-emblem-box.is-locked { filter: saturate(.35) opacity(.72); }
+
+.eb-detail__meta { min-width: 0; }
+.eb-tier {
+  display: inline-flex; align-items: center; gap: 6px;
+  font-size: 10px; letter-spacing: .12em; text-transform: uppercase;
+  color: var(--eb-accent); background: var(--eb-accent-soft);
+  border-radius: 4px; padding: 3px 8px; margin-bottom: 12px; font-weight: 600;
+}
+.eb-detail__name { font-size: 27px; font-weight: 650; letter-spacing: -.02em; margin: 0 0 4px; line-height: 1.2; }
+.eb-detail__kicker { font-size: 12px; color: var(--eb-muted); margin-bottom: 14px; letter-spacing: .01em; }
+.eb-detail__desc { font-size: 13.5px; line-height: 1.78; color: var(--eb-muted); margin: 0; max-width: 480px; }
+
+.eb-state { display: inline-flex; align-items: center; gap: 6px; font-size: 12px; font-weight: 600; margin-top: 16px; }
+.eb-state--on { color: var(--eb-accent); }
+.eb-state--off { color: var(--eb-faint); }
+.eb-state svg { width: 13px; height: 13px; }
+
+/* 进度 */
+.eb-progress { padding: 22px 36px 26px; border-bottom: 1px solid var(--eb-line-soft); }
+@media (max-width: 560px) { .eb-progress { padding: 20px 24px; } }
+.eb-progress__row { display: flex; align-items: baseline; justify-content: space-between; gap: 16px; margin-bottom: 10px; }
+.eb-progress__label { font-size: 11px; letter-spacing: .1em; text-transform: uppercase; color: var(--eb-faint); font-weight: 600; }
+.eb-progress__num { font-size: 12px; color: var(--eb-muted); font-variant-numeric: tabular-nums; }
+.eb-progress__num b { color: var(--eb-ink); font-size: 15px; font-weight: 650; }
+.eb-track { height: 3px; background: #eef2ef; border-radius: 2px; overflow: hidden; position: relative; }
+.eb-track__fill { position: absolute; inset: 0 auto 0 0; background: var(--eb-accent); border-radius: 2px; transition: width .4s ease; }
+.eb-stages { list-style: none; margin: 16px 0 0; padding: 0; display: grid; gap: 14px; }
+.eb-stage { display: grid; gap: 7px; }
+.eb-stage__head { display: flex; align-items: baseline; justify-content: space-between; font-size: 11px; color: var(--eb-faint); font-variant-numeric: tabular-nums; }
+.eb-stage__head .eb-stage__tier { font-weight: 600; letter-spacing: .02em; }
+.eb-stage__val { color: var(--eb-faint); letter-spacing: .01em; }
+.eb-stage__val b { color: var(--eb-ink); font-weight: 650; }
+.eb-stage__bar {
+  display: block; height: 6px; border-radius: 3px; overflow: hidden;
+  background: var(--eb-line-soft); box-shadow: inset 0 0 0 1px rgba(22, 33, 28, .03);
+}
+.eb-stage__fill {
+  display: block; height: 100%; border-radius: 3px;
+  background: linear-gradient(90deg, #b9cabf 0%, #a8bcb0 100%);
+  transition: width .5s cubic-bezier(.4, 0, .2, 1);
+}
+.eb-stage.is-done .eb-stage__fill { background: linear-gradient(90deg, #6b8474 0%, var(--eb-accent) 100%); }
+.eb-stage.is-current .eb-stage__head .eb-stage__tier,
+.eb-stage.is-current .eb-stage__val b { color: var(--eb-accent); }
+.eb-stage.is-current .eb-stage__fill { background: linear-gradient(90deg, #7d9788 0%, var(--eb-accent) 100%); }
+.eb-stage.is-done .eb-stage__tier { color: var(--eb-accent); opacity: .8; }
+.eb-note { font-size: 12px; color: var(--eb-muted); margin: 14px 0 0; line-height: 1.6; }
+
+/* 获得者 */
+.eb-holders { padding: 22px 36px 28px; }
+@media (max-width: 560px) { .eb-holders { padding: 20px 24px; } }
+.eb-holders__label { font-size: 11px; letter-spacing: .1em; text-transform: uppercase; color: var(--eb-faint); font-weight: 600; margin-bottom: 12px; }
+.eb-holders__list { display: flex; flex-wrap: wrap; gap: 7px; }
+.eb-holder {
+  display: inline-flex; align-items: center; gap: 6px;
+  font-size: 12px; text-decoration: none; color: var(--eb-ink);
+  border: 1px solid var(--eb-line); border-radius: 6px; padding: 4px 10px;
+  transition: border-color .15s, background .15s;
+}
+.eb-holder:hover { border-color: var(--eb-accent); background: var(--eb-accent-soft); }
+.eb-holders__empty { font-size: 12.5px; color: var(--eb-faint); }
+
+/* ---------- 右列容器 ---------- */
+.eb-main { display: grid; gap: 18px; align-content: start; }
+
+/* ---------- 我的勋章条 ---------- */
+.eb-mine { background: var(--eb-card); border: 1px solid var(--eb-line); border-radius: 12px; padding: 18px 20px; }
+.eb-mine__label { display: block; font-size: 11px; letter-spacing: .1em; text-transform: uppercase; color: var(--eb-faint); font-weight: 600; margin-bottom: 12px; }
+.eb-mine__list { display: flex; gap: 8px; flex-wrap: wrap; }
+.eb-mine__item {
+  display: inline-flex; align-items: center; gap: 7px;
+  border: 1px solid var(--eb-line); border-radius: 7px; padding: 5px 11px 5px 6px;
+  background: var(--eb-card); font-size: 12px; text-decoration: none; color: inherit;
+  transition: border-color .15s;
+}
+.eb-mine__item:hover { border-color: var(--eb-accent); }
+.eb-mine__item svg { width: 20px; height: 20px; }
+.eb-mine__none { font-size: 12.5px; color: var(--eb-faint); }
+
+/* ---------- 管理员 ---------- */
+.eb-admin { background: var(--eb-card); border: 1px solid var(--eb-line); border-radius: 12px; padding: 14px 18px; display: flex; align-items: center; gap: 14px; flex-wrap: wrap; }
+.eb-admin button {
+  font: inherit; font-size: 12.5px; font-weight: 550;
+  padding: 8px 16px; border-radius: 7px; cursor: pointer;
+  border: 1px solid var(--eb-line); background: var(--eb-card); color: var(--eb-ink);
+  transition: border-color .15s, background .15s;
+}
+.eb-admin button:hover:not(:disabled) { border-color: var(--eb-accent); background: var(--eb-accent-soft); }
+.eb-admin button:disabled { opacity: .55; cursor: progress; }
+.eb-admin__out { font-size: 12px; color: var(--eb-muted); }
+
+/* ---------- SVG 徽记 ---------- */
+.emblem { width: 100%; height: 100%; display: block; }
+.emblem__ring path, .emblem__ring circle { fill: none; stroke: currentColor; stroke-width: 1.1; opacity: .42; }
+.emblem--l3 .emblem__ring circle { stroke-width: 1.35; opacity: .5; }
+.emblem--l3 .emblem__ring path { stroke-width: .9; opacity: .55; }
+.emblem__body { fill: none; stroke: currentColor; stroke-width: 1.5; stroke-linejoin: round; stroke-linecap: round; }
+.emblem__body path { fill: none; }
+.emblem--l1 .emblem__body { stroke-width: 1.35; }
+.emblem--l2 .emblem__body { stroke-width: 1.55; }
+.emblem--l3 .emblem__body { stroke-width: 1.85; }
+.emblem__sparse { fill: none; stroke: currentColor; stroke-width: .7; opacity: .34; }
+.emblem__echo { fill: none; stroke: currentColor; stroke-width: 1; opacity: .3; }
+.emblem--l3 .emblem__sparse { stroke-width: .85; opacity: .42; }
+.emblem__bloom { fill: none; stroke: currentColor; stroke-width: 1.1; opacity: .22; }
+.emblem--l3 .emblem__bloom { stroke-width: 1.3; opacity: .3; }
+.emblem__solid { fill: currentColor; opacity: .82; }
+.emblem--l1 .emblem__solid { opacity: .7; }
+
+/* ---------- 暗色模式（跟随 OJ 的 .theme--dark） ---------- */
+.theme--dark {
+  --eb-ink: #e6eae7;
+  --eb-muted: #a3ada6;
+  --eb-faint: #7e8882;
+  --eb-line: #333836;
+  --eb-line-soft: #262b28;
+  --eb-paper: #131514;
+  --eb-card: #1b1e1c;
+  --eb-accent: #8fb69c;
+  --eb-accent-soft: #24302a;
+}
+.theme--dark .eb-page { background: var(--eb-paper); color: var(--eb-ink); }
+.theme--dark .eb-item:hover { background: #232824; }
+.theme--dark .eb-emblem-box {
+  background: radial-gradient(circle at 50% 42%, #262b28 0%, #1f2321 62%, #1a1d1b 100%);
+  box-shadow: inset 0 0 0 1px var(--eb-line);
+}
+.theme--dark .eb-track { background: #262b28; }
+.theme--dark .eb-stage__bar { box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .05); }
+.theme--dark .eb-stage__fill { background: linear-gradient(90deg, #46564c 0%, #3c4b42 100%); }
+.theme--dark .eb-stage.is-done .eb-stage__fill { background: linear-gradient(90deg, #5c7f68 0%, var(--eb-accent) 100%); }
+.theme--dark .eb-stage.is-current .eb-stage__fill { background: linear-gradient(90deg, #6c9179 0%, var(--eb-accent) 100%); }
+.theme--dark .eb-mine__item { background: var(--eb-card); }
+.theme--dark .eb-holder:hover { background: var(--eb-accent-soft); }
+
+/* 徽记配色：浅色主题用内联值，暗色按「族 / 阶」提亮（阶越高越亮） */
+.theme--dark .eb-tone--solution-1 { color: #86a180 !important; }
+.theme--dark .eb-tone--solution-2 { color: #a7c39e !important; }
+.theme--dark .eb-tone--solution-3 { color: #cde3c2 !important; }
+.theme--dark .eb-tone--problem-1 { color: #a5a181 !important; }
+.theme--dark .eb-tone--problem-2 { color: #c6c29d !important; }
+.theme--dark .eb-tone--problem-3 { color: #e8e4b9 !important; }
+.theme--dark .eb-tone--plugin-1 { color: #93a7b7 !important; }
+.theme--dark .eb-tone--plugin-2 { color: #b4c9da !important; }
+.theme--dark .eb-tone--plugin-3 { color: #dbe9f7 !important; }
+</style>
+
+<div class="eb-page">
+<div class="eb-wrap">
+
+  <div class="eb-head">
+    <div class="eb-head__main">
+      <div class="eb-crumb"><a href="/ecosystem">生态共建</a> &nbsp;/&nbsp; 勋章</div>
+      <h1 class="eb-title">共建勋章</h1>
+    </div>
+    <div class="eb-head__side">
+      已获得 <b>{{ total }}</b> / 9 枚
+    </div>
+  </div>
+
+  <div class="eb-body">
+
+    <nav class="eb-nav">
+      {% for g in nav %}
+      <div class="eb-group">
+        <div class="eb-group__label">{{ g.label }}</div>
+        {% for it in g.items %}
+        <a class="eb-item {% if it.active %}is-active{% endif %} {% if it.owned %}is-owned{% endif %}"
+           href="/ecosystem/badge?id={{ it.id }}">
+          <span class="eb-item__emblem eb-tone--{{ g.kind }}-{{ it.level }}" style="color: {{ it.font }};">{{ it.emblem | safe }}</span>
+          <span class="eb-item__text">
+            <span class="eb-item__name">{{ it.name }}<span class="eb-item__tier">{{ it.tier }}</span></span>
+          </span>
+          {% if it.owned %}<span class="eb-item__dot"></span>{% endif %}
+        </a>
+        {% endfor %}
+      </div>
+      {% endfor %}
+    </nav>
+
+    {% set c = current %}
+    <div class="eb-main">
+    <article class="eb-detail">
+      <div class="eb-detail__top">
+        <div class="eb-emblem-box eb-tone--{{ c.kind }}-{{ c.level }} {% if not c.owned %}is-locked{% endif %}"
+             style="color: {{ c.font }};">{{ c.emblem | safe }}</div>
+        <div class="eb-detail__meta">
+          <div class="eb-tier">{{ c.tier }}</div>
+          <h2 class="eb-detail__name">{{ c.name }}</h2>
+          <div class="eb-detail__kicker">{{ c.kindLabel }} · 共 3 阶</div>
+          <p class="eb-detail__desc">{{ c.desc }}</p>
+          {% if c.owned %}
+          <div class="eb-state eb-state--on">
+            <svg viewBox="0 0 16 16" fill="none"><path d="M2 8.5l4 4 8-9" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+            已获得
+          </div>
+          {% else %}
+          <div class="eb-state eb-state--off">
+            <svg viewBox="0 0 16 16" fill="none"><circle cx="8" cy="8" r="5.5" stroke="currentColor" stroke-width="1.6"/></svg>
+            尚未获得
+          </div>
+          {% endif %}
+        </div>
+      </div>
+
+      {% if c.isAuto %}
+      <div class="eb-progress">
+        <div class="eb-progress__row">
+          <span class="eb-progress__label">我的进度</span>
+          <span class="eb-progress__num"><b>{{ c.count }}</b> {{ c.unit }}</span>
+        </div>
+        <ol class="eb-stages">
+          {% for s in c.stages %}
+          <li class="eb-stage{{ ' is-done' if s.done else '' }}{{ ' is-current' if s.current else '' }}">
+            <span class="eb-stage__head">
+              <span class="eb-stage__tier">{{ s.tier }}</span>
+              <span class="eb-stage__val"><b>{{ s.have }}</b> / {{ s.need }}</span>
+            </span>
+            <span class="eb-stage__bar"><span class="eb-stage__fill" style="width: {{ s.pct }}%;"></span></span>
+          </li>
+          {% endfor %}
+        </ol>
+        {% if c.myLevel >= c.level %}
+        <p class="eb-note">已满足本枚勋章的全部条件。</p>
+        {% elif c.next %}
+        <p class="eb-note">再累积 <b>{{ c.next.need - c.count }}</b> {{ c.unit }}，即可获得{{ tierLabel[c.next.level - 1] }}「{{ c.nextName }}」勋章。</p>
+        {% else %}
+        <p class="eb-note">你已达到本类勋章的最高门槛。</p>
+        {% endif %}
+      </div>
+      {% else %}
+      <div class="eb-progress">
+        <div class="eb-progress__row">
+          <span class="eb-progress__label">授予方式</span>
+          <span class="eb-progress__num">管理员审核</span>
+        </div>
+        <p class="eb-note">本类勋章不参与自动判定。<b>站内持续开发或维护插件</b>，即可由管理员授予相应阶位。</p>
+      </div>
+      {% endif %}
+
+      <div class="eb-holders">
+        <div class="eb-holders__label">获得者 · {{ c.holders.length }}</div>
+        {% if c.holders.length %}
+        <div class="eb-holders__list">
+          {% for u in c.holders %}
+          <a class="eb-holder" href="/user/{{ u.uid }}">{{ u.uname }}</a>
+          {% endfor %}
+        </div>
+        {% else %}
+        <div class="eb-holders__empty">还没有人获得这枚勋章。</div>
+        {% endif %}
+      </div>
+    </article>
+
+    <div class="eb-mine">
+    <span class="eb-mine__label">我的勋章 · {{ myList.length }} 枚</span>
+    {% if myList.length %}
+    <div class="eb-mine__list">
+      {% for m in myList %}
+      <a class="eb-mine__item eb-tone--{{ m.kind }}-{{ m.level }}" href="/ecosystem/badge?id={{ m.id }}" style="color: {{ m.font }};">
+        {{ m.emblem | safe }}<span style="color: var(--eb-ink);">{{ m.name }}<span style="color: var(--eb-faint); font-size: 11px;"> {{ m.tier }}</span></span>
+      </a>
+      {% endfor %}
+    </div>
+    {% else %}
+    <span class="eb-mine__none">暂无。达到达成条件后，打开本页会自动授予。</span>
+    {% endif %}
+  </div>
+
+  {% if isAdmin %}
+  <div class="eb-admin">
+    <button id="eb-scan">全站扫描并授勋</button>
+    <span class="eb-admin__out" id="eb-scan-out"></span>
+  </div>
+  <script>
+    (function () {
+      var btn = document.getElementById('eb-scan');
+      var out = document.getElementById('eb-scan-out');
+      if (!btn || !out) return;
+      btn.addEventListener('click', function () {
+        btn.disabled = true;
+        out.textContent = '扫描中…';
+        fetch('/ecosystem/badge/scan', { method: 'POST', credentials: 'same-origin' })
+          .then(function (r) { return r.json(); })
+          .then(function (d) {
+            out.textContent = d.affected
+              ? '完成，' + d.affected + ' 名用户的勋章有变动。刷新页面查看。'
+              : '完成，所有人的勋章都已是最新状态。';
+          })
+          .catch(function (e) { out.textContent = '扫描失败：' + e.message; })
+          .then(function () { btn.disabled = false; });
+      });
+    })();
+  </script>
+  {% endif %}
+    </div>
+  </div>
+
+</div>
+</div>
+{% endblock %}

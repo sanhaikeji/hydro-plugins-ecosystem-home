@@ -1,0 +1,26 @@
+{% extends "layout/basic.html" %}
+{% block content %}
+<div class="eco-shell" id="ecosystem-home" data-page="ecosystem_home">
+  <canvas class="eco-canvas" id="eco-canvas" aria-hidden="true"></canvas>
+  <div class="eco-grain" aria-hidden="true"></div>
+  <header class="eco-header">
+    <a class="eco-mark" href="/">ECO / 01</a>
+    <span class="eco-counter" id="eco-counter">01 / 22</span>
+  </header>
+  <main class="eco-stage" id="eco-stage" tabindex="0">
+    <div class="eco-copy">
+      <p class="eco-kicker" id="eco-kicker">生态共建</p>
+      <h1 id="eco-title">从一个人开始，成为一群人的回声。</h1>
+      <p class="eco-description" id="eco-description">社区不是一个地址，而是每个人留下的一点光。</p>
+      <div class="eco-actions">
+        <a href="/discuss" class="eco-link">进入讨论区 <span>↗</span></a>
+        <a href="/ecosystem/badge" class="eco-link">查看共建勋章 <span>↗</span></a>
+        <span class="eco-hint">滚动探索 <b>↓</b></span>
+      </div>
+    </div>
+    <div class="eco-orbit-label" id="eco-orbit-label">01 / 起点</div>
+  </main>
+  <nav class="eco-dots" id="eco-dots" aria-label="章节导航"></nav>
+  <footer class="eco-footer"><span>BUILD TOGETHER</span><span>OPEN / KIND / CURIOUS</span></footer>
+</div>
+{% endblock %}

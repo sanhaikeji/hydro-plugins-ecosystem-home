@@ -1,0 +1,94 @@
+:root {
+  --eco-paper: #f2eee5;
+  --eco-ink: #20211f;
+  --eco-muted: #77756d;
+  --eco-line: rgba(32, 33, 31, .16);
+  --eco-green: #667b62;
+  /* canvas 取色：以字符串形式直接喂给 2d context，随主题切换 */
+  --eco-veil: rgba(242, 238, 229, .25);
+  --eco-veil-invert: rgba(32, 33, 31, .82);
+  --eco-dot-rgb: 32, 33, 31;
+  --eco-dot-invert-rgb: 242, 238, 229;
+}
+
+.eco-shell {
+  position: relative;
+  min-height: calc(100vh - 72px);
+  overflow: hidden;
+  background: var(--eco-paper);
+  color: var(--eco-ink);
+  isolation: isolate;
+}
+
+.eco-shell.eco-invert { --eco-ink: #f2eee5; --eco-muted: #c3bfb3; --eco-line: rgba(242,238,229,.2); --eco-green: #b8cba9; }
+.eco-shell.eco-invert .eco-link { border-color: var(--eco-ink); }
+
+.eco-canvas { position: absolute; inset: 0; width: 100%; height: 100%; z-index: -1; }
+.eco-grain { position: absolute; inset: 0; pointer-events: none; opacity: .08; z-index: 1; background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 180 180' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.75' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='.38'/%3E%3C/svg%3E"); mix-blend-mode: multiply; }
+
+.eco-header, .eco-footer { position: absolute; left: 5vw; right: 5vw; z-index: 3; display: flex; justify-content: space-between; align-items: center; text-transform: uppercase; letter-spacing: .14em; font-size: 10px; }
+.eco-header { top: 28px; }
+.eco-footer { bottom: 24px; color: var(--eco-muted); }
+.eco-mark { color: var(--eco-ink); text-decoration: none; font-weight: 700; }
+.eco-counter { color: var(--eco-muted); }
+
+.eco-stage { position: relative; min-height: calc(100vh - 72px); outline: none; display: flex; align-items: center; padding: 7vh 12vw 10vh; }
+.eco-copy { width: min(520px, 80vw); z-index: 2; transform: translate3d(0, var(--copy-shift, 0px), 0); transition: transform .8s cubic-bezier(.2,.75,.2,1), opacity .5s ease; }
+.eco-kicker { margin: 0 0 20px; color: var(--eco-green); font-size: 11px; letter-spacing: .24em; text-transform: uppercase; }
+.eco-copy h1 { color: var(--eco-ink); max-width: 660px; margin: 0; font-family: Georgia, 'Times New Roman', serif; font-size: clamp(42px, 6vw, 92px); font-weight: 400; line-height: .98; letter-spacing: -.04em; }
+.eco-description { max-width: 350px; margin: 30px 0 0; color: var(--eco-muted); font-size: 16px; line-height: 1.7; }
+.eco-actions { display: flex; align-items: center; gap: 28px; margin-top: 38px; }
+.eco-link { color: var(--eco-ink); border-bottom: 1px solid var(--eco-ink); padding-bottom: 5px; text-decoration: none; font-size: 13px; }
+.eco-link span { display: inline-block; margin-left: 8px; transition: transform .2s ease; }
+.eco-link:hover span { transform: translate(3px, -3px); }
+.eco-hint { color: var(--eco-muted); font-size: 11px; letter-spacing: .1em; text-transform: uppercase; }
+.eco-hint b { display: inline-block; margin-left: 6px; color: var(--eco-ink); font-size: 16px; animation: eco-bob 1.5s ease-in-out infinite; }
+
+.eco-orbit-label { position: absolute; right: 9vw; bottom: 19%; z-index: 2; color: var(--eco-muted); font-size: 10px; letter-spacing: .2em; text-transform: uppercase; writing-mode: vertical-rl; }
+.eco-dots { position: absolute; right: 5vw; top: 50%; z-index: 3; display: grid; gap: 8px; transform: translateY(-50%); }
+.eco-dot { width: 5px; height: 5px; padding: 0; border: 1px solid var(--eco-muted); border-radius: 50%; background: transparent; cursor: pointer; transition: transform .25s ease, background .25s ease; }
+.eco-dot.active { background: var(--eco-ink); transform: scale(1.8); }
+
+@keyframes eco-bob { 0%,100% { transform: translateY(0); } 50% { transform: translateY(4px); } }
+@media (max-width: 700px) {
+  .eco-stage { padding: 10vh 9vw 14vh; align-items: flex-end; }
+  .eco-copy h1 { font-size: clamp(42px, 13vw, 72px); }
+  .eco-description { font-size: 14px; }
+  .eco-orbit-label { right: 9vw; bottom: 12%; }
+  .eco-footer span:last-child { display: none; }
+  .eco-dots { right: 7vw; }
+}
+
+/* ---------- 暗色模式（跟随 OJ 的 .theme--dark） ---------- */
+.theme--dark {
+  --eco-paper: #121412;
+  --eco-ink: #e9e6dd;
+  --eco-muted: #918e84;
+  --eco-line: rgba(233, 230, 221, .14);
+  --eco-green: #9fc094;
+  --eco-veil: rgba(18, 20, 18, .25);
+  /* 暗色下「反转」章节不再翻成亮白页，改为比主底色略提一档的深绿，
+     既避免刺眼闪白，又保留章节切换的节奏差 */
+  --eco-veil-invert: rgba(27, 32, 27, .95);
+  --eco-dot-rgb: 233, 230, 221;
+  --eco-dot-invert-rgb: 233, 230, 221;
+}
+
+.theme--dark .eco-shell { background: var(--eco-paper); color: var(--eco-ink); }
+.theme--dark .eco-grain { mix-blend-mode: screen; opacity: .05; }
+.theme--dark .eco-dot { border-color: var(--eco-muted); }
+.theme--dark .eco-dot.active { background: var(--eco-ink); }
+.theme--dark .eco-shell.eco-invert {
+  --eco-muted: #b3afa4;
+  --eco-line: rgba(233, 230, 221, .2);
+  --eco-green: #b7d0aa;
+}
+
+/* lgui 侧栏收起 61px、悬停展开约 224px；宽屏时让正文让出这段空间，
+   避免超大标题的首字被展开的侧栏压住 */
+@media (min-width: 1100px) {
+  .eco-stage { padding-left: max(11vw, 15rem); }
+  /* 520px 的文案框会把 660px 的大标题挤成三行、末行只剩两字，
+     宽屏下放宽到 h1 的可用宽度，让标题按语义断行 */
+  .eco-copy { width: min(860px, 62vw); }
+}
